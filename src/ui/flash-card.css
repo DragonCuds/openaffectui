@@ -1,0 +1,47 @@
+/* FlashCard: one flippable study card. Flat surfaces, no borders or drop shadows.
+   Both faces share one grid cell, so the card is as tall as its taller face.
+   Colours come from the kit tokens; light/dark follow :root[data-theme='dark']. */
+.fc {
+  display: block; box-sizing: border-box; inline-size: 100%; margin: 0;
+  padding: var(--s3);
+  border: 0; border-radius: var(--radius-panel);
+  background: var(--panel); color: var(--text);
+  font: inherit; text-align: center;
+}
+button.fc { cursor: pointer; }
+button.fc:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+.fc-label {
+  display: block; padding-inline: var(--s2); margin-block-end: var(--s2);
+  color: var(--muted); font-size: var(--fs-sm); font-weight: 500; line-height: 1.8;
+}
+
+.fc-stage { display: block; perspective: 1400px; }
+.fc-inner { display: grid; transform-style: preserve-3d; transition: transform 0.55s var(--ease, ease); }
+.fc[data-flipped] .fc-inner { transform: rotateY(180deg); }
+
+.fc-face {
+  grid-area: 1 / 1; display: grid; place-items: center; gap: var(--s2);
+  box-sizing: border-box; min-block-size: 220px; padding-block: var(--s5); padding-inline: var(--s4);
+  border-radius: var(--radius-card); background: var(--soft);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  text-wrap: balance; transition: background-color 0.2s var(--ease, ease);
+}
+.fc-face[data-side='front'] { font-size: 21px; font-weight: 500; line-height: 1.9; }
+.fc-face[data-side='back'] {
+  transform: rotateY(180deg);
+  font-size: 17px; font-weight: 400; line-height: 2;
+  background: color-mix(in srgb, var(--primary) 5%, var(--soft));
+}
+.fc-face :where(p, ul, ol, figure, blockquote) { margin: 0; }
+button.fc:hover .fc-face { background: var(--soft-2); }
+button.fc:hover .fc-face[data-side='back'] { background: color-mix(in srgb, var(--primary) 8%, var(--soft-2)); }
+
+/* Reduced motion: no rotation, just a short cross-fade between the two faces. */
+@media (prefers-reduced-motion: reduce) {
+  .fc-inner { transition: none; transform: none !important; }
+  .fc-face { backface-visibility: visible; transform: none !important; transition: opacity 0.18s linear; }
+  .fc-face[data-side='back'] { opacity: 0; }
+  .fc[data-flipped] .fc-face[data-side='front'] { opacity: 0; }
+  .fc[data-flipped] .fc-face[data-side='back'] { opacity: 1; }
+}

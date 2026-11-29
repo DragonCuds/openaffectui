@@ -1,0 +1,58 @@
+/* Certificate: the printable landscape sheet (about 1.414:1). Panel surface on screen, flat white on paper.
+   The inner frame is a double inset line made of two outline rings (no borders, no shadows).
+   Sizes scale with the sheet width, so it reads the same small or large. */
+.crt {
+  --crt-line: color-mix(in srgb, var(--text) 22%, transparent);
+  position: relative; container-type: inline-size;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  inline-size: 100%; aspect-ratio: 1.414;
+  padding: 5.2%;
+  background: var(--panel); color: var(--text);
+  border-radius: var(--radius-panel);
+  break-inside: avoid; page-break-inside: avoid;
+}
+.crt::before,
+.crt::after {
+  content: ''; position: absolute; pointer-events: none;
+  outline: 1px solid var(--crt-line); outline-offset: -1px; border-radius: 2px;
+}
+.crt::before { inset: 2.1%; }
+.crt::after { inset: 3.3%; }
+
+.crt-brand { text-align: center; color: var(--muted); font-size: clamp(0.8125rem, 1.9cqw, 1rem); font-weight: 600; line-height: 1.8; }
+.crt-core {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4cqw, 14px); padding-block: 1.5%; text-align: center;
+}
+.crt-heading { margin: 0; color: var(--muted); font-size: clamp(1rem, 2.6cqw, 1.5rem); font-weight: 500; line-height: 1.8; }
+.crt-name { margin: 0; color: var(--text); font-size: clamp(2.5rem, 7cqw, 3.5rem); font-weight: 300; line-height: 1.45; text-wrap: balance; }
+.crt-line {
+  margin: 0; max-inline-size: 46ch; color: var(--muted);
+  font-size: clamp(0.8125rem, 1.9cqw, 1rem); line-height: 2; text-wrap: balance;
+}
+
+.crt-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.crt-meta {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4);
+  min-inline-size: 0; color: var(--muted);
+  font-size: clamp(0.75rem, 1.7cqw, 0.9375rem); line-height: 1.9;
+}
+.crt-code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.95em; letter-spacing: 0.08em; color: var(--text);
+}
+.crt-cover { flex: none; inline-size: 96px; block-size: 96px; border-radius: 2px; object-fit: cover; }
+
+@media print {
+  .crt {
+    --crt-line: color-mix(in srgb, black 45%, white);
+    inline-size: 100%; aspect-ratio: 1.414;
+    padding: 5.2%; border-radius: 0;
+    background: white; color: black; color-scheme: light;
+    box-shadow: none; break-inside: avoid; page-break-inside: avoid;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .crt-heading, .crt-line, .crt-brand, .crt-meta { color: black; }
+  .crt-name, .crt-code { color: black; }
+  .crt-cover { border-radius: 0; }
+}
