@@ -31,6 +31,23 @@
 .qq:disabled .qq-row:hover { background: var(--soft); }
 .qq:disabled .qq-row[data-checked] { background: color-mix(in srgb, var(--primary) 9%, var(--soft)); }
 
+/* Marks: a letter badge replaces the dot; the radio stays in the row for keyboard and screen readers. */
+.qq[data-marks] .qq-radio {
+  position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none;
+}
+.qq[data-marks] .qq-row { position: relative; min-block-size: 60px; padding-inline: var(--s3) var(--s4); border-radius: 16px; }
+.qq-mark {
+  flex: none; display: grid; place-items: center;
+  inline-size: 36px; block-size: 36px; border-radius: 12px;
+  background: var(--panel); color: var(--muted);
+  font-size: var(--fs-md); font-weight: 600; line-height: 1;
+  transition: background-color .18s var(--ease, ease), color .18s var(--ease, ease);
+}
+.qq[data-marks] .qq-row[data-checked] { background: var(--primary); color: var(--on-primary); }
+.qq[data-marks] .qq-row[data-checked] .qq-mark { background: color-mix(in srgb, var(--on-primary) 16%, transparent); color: var(--on-primary); }
+.qq[data-marks]:disabled .qq-row[data-checked] { background: var(--primary); }
+.qq[data-marks] .qq-row:active { scale: .995; }
+
 @media (prefers-reduced-motion: reduce) {
-  .qq-row, .qq-radio { transition: none; }
+  .qq-row, .qq-radio, .qq-mark { transition: none; }
 }
