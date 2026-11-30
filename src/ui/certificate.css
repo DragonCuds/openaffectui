@@ -1,58 +1,109 @@
 /* Certificate: the printable landscape sheet (about 1.414:1). Panel surface on screen, flat white on paper.
-   The inner frame is a double inset line made of two outline rings (no borders, no shadows).
-   Sizes scale with the sheet width, so it reads the same small or large. */
+   No frame lines: space, one highlighter stroke under the name and a soft cover glow in one corner.
+   Sizes scale with the sheet width (container units), so it reads the same small or large.
+   Page knobs: --crt-mark (highlighter colour), --crt-radius. */
 .crt {
-  --crt-line: color-mix(in srgb, var(--text) 22%, transparent);
-  position: relative; container-type: inline-size;
+  --crt-mark: var(--g-accent, var(--soft));
+  --crt-radius: 20px;
+  position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
   display: flex; flex-direction: column; box-sizing: border-box;
   inline-size: 100%; aspect-ratio: 1.414;
-  padding: 5.2%;
+  padding: 5.5% 6.5%;
   background: var(--panel); color: var(--text);
-  border-radius: var(--radius-panel);
+  border-radius: var(--crt-radius);
   break-inside: avoid; page-break-inside: avoid;
 }
-.crt::before,
-.crt::after {
-  content: ''; position: absolute; pointer-events: none;
-  outline: 1px solid var(--crt-line); outline-offset: -1px; border-radius: 2px;
-}
-.crt::before { inset: 2.1%; }
-.crt::after { inset: 3.3%; }
 
-.crt-brand { text-align: center; color: var(--muted); font-size: clamp(0.8125rem, 1.9cqw, 1rem); font-weight: 600; line-height: 1.8; }
-.crt-core {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(6px, 1.4cqw, 14px); padding-block: 1.5%; text-align: center;
+/* The cover, blown up and blurred, as a quiet light in the top end corner (screen only). */
+.crt-glow {
+  position: absolute; z-index: -1;
+  inset-block-start: -38%; inset-inline-end: -22%;
+  inline-size: 72%; aspect-ratio: 1; object-fit: cover;
+  border-radius: 50%;
+  filter: blur(64px) saturate(1.4);
+  opacity: .2;
+  pointer-events: none;
 }
-.crt-heading { margin: 0; color: var(--muted); font-size: clamp(1rem, 2.6cqw, 1.5rem); font-weight: 500; line-height: 1.8; }
-.crt-name { margin: 0; color: var(--text); font-size: clamp(2.5rem, 7cqw, 3.5rem); font-weight: 300; line-height: 1.45; text-wrap: balance; }
+
+.crt-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.crt-brand { display: flex; color: var(--text); font-size: clamp(0.8125rem, 1.9cqw, 1rem); font-weight: 600; line-height: 1.8; }
+.crt-heading {
+  margin: 0; padding: 0.2em 1em; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text);
+  font-size: clamp(0.75rem, 1.6cqw, 0.9375rem); font-weight: 500; line-height: 1.9; white-space: nowrap;
+}
+
+.crt-main { flex: 1; display: flex; align-items: center; gap: 6%; padding-block: 3%; min-block-size: 0; }
+.crt-core {
+  flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(4px, 1.1cqw, 12px); text-align: center;
+}
+.crt-main[data-cover] .crt-core { align-items: flex-start; text-align: start; }
+.crt-lead { margin: 0; color: var(--muted); font-size: clamp(0.8125rem, 1.9cqw, 1.0625rem); line-height: 1.9; }
+.crt-name {
+  margin: 0; color: var(--text);
+  font-size: clamp(2.25rem, 7.4cqw, 4.5rem); font-weight: 300; line-height: 1.4; text-wrap: balance;
+}
+.crt-mark {
+  padding-inline: 0.18em;
+  background: linear-gradient(transparent 70%, var(--crt-mark) 70%, var(--crt-mark) 90%, transparent 90%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.crt-line bdi { white-space: nowrap; }
 .crt-line {
   margin: 0; max-inline-size: 46ch; color: var(--muted);
-  font-size: clamp(0.8125rem, 1.9cqw, 1rem); line-height: 2; text-wrap: balance;
+  font-size: clamp(0.8125rem, 1.9cqw, 1.0625rem); line-height: 2; text-wrap: balance;
 }
 
-.crt-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
-.crt-meta {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4);
-  min-inline-size: 0; color: var(--muted);
-  font-size: clamp(0.75rem, 1.7cqw, 0.9375rem); line-height: 1.9;
+.crt-foot {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4);
+  padding-block-start: 3.2%;
+  background: linear-gradient(color-mix(in srgb, var(--text) 12%, transparent), color-mix(in srgb, var(--text) 12%, transparent)) top / 100% 1px no-repeat;
 }
+.crt-course { display: flex; align-items: center; gap: clamp(8px, 1.6cqw, 16px); min-inline-size: 0; }
+.crt-cover {
+  flex: none; inline-size: 34%; block-size: auto; aspect-ratio: 1;
+  border-radius: 4px; object-fit: cover;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .12), 0 28px 56px -20px rgb(0 0 0 / .5);
+}
+.crt-course-text { display: grid; min-inline-size: 0; }
+.crt-course-title { font-size: clamp(0.8125rem, 1.8cqw, 1.0625rem); font-weight: 500; line-height: 1.7; }
+.crt-course-detail { color: var(--muted); font-size: clamp(0.6875rem, 1.4cqw, 0.875rem); line-height: 1.8; }
+
+.crt-meta { display: flex; gap: clamp(16px, 4cqw, 48px); flex: none; }
+.crt-fact { display: grid; gap: 2px; }
+.crt-caption { color: var(--muted); font-size: clamp(0.6875rem, 1.3cqw, 0.8125rem); line-height: 1.8; }
+.crt-date { font-size: clamp(0.8125rem, 1.7cqw, 1rem); font-weight: 500; line-height: 1.8; }
 .crt-code {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.95em; letter-spacing: 0.08em; color: var(--text);
+  font-size: clamp(0.75rem, 1.6cqw, 0.9375rem); line-height: 1.9; letter-spacing: 0.08em; color: var(--text);
 }
-.crt-cover { flex: none; inline-size: 96px; block-size: 96px; border-radius: 2px; object-fit: cover; }
+
+/* A narrow sheet (phones): stop forcing the landscape ratio, stack the bottom row. */
+@container (max-width: 520px) {
+  .crt-name { font-size: clamp(2rem, 11cqw, 2.75rem); }
+}
+@media screen and (max-width: 600px) {
+  .crt { aspect-ratio: auto; min-block-size: 440px; padding: 22px 20px; gap: 18px; --crt-radius: 16px; }
+  .crt-main, .crt-main[data-cover] { flex-direction: column-reverse; gap: 24px; padding-block: 12px 20px; }
+  .crt-main[data-cover] .crt-core { align-items: center; text-align: center; }
+  .crt-cover { inline-size: 62%; }
+  .crt-foot { flex-direction: column; align-items: stretch; gap: 14px; padding-block-start: 16px; }
+  .crt-meta { justify-content: space-between; }
+  .crt-glow { inline-size: 120%; inset-inline-end: -50%; inset-block-start: -30%; }
+}
 
 @media print {
   .crt {
-    --crt-line: color-mix(in srgb, black 45%, white);
-    inline-size: 100%; aspect-ratio: 1.414;
-    padding: 5.2%; border-radius: 0;
+    inline-size: 100%; aspect-ratio: 1.414; min-block-size: 0;
+    padding: 6% 7%; border-radius: 0;
     background: white; color: black; color-scheme: light;
     box-shadow: none; break-inside: avoid; page-break-inside: avoid;
     print-color-adjust: exact; -webkit-print-color-adjust: exact;
   }
-  .crt-heading, .crt-line, .crt-brand, .crt-meta { color: black; }
+  .crt-glow { display: none; }
+  .crt-heading { background: color-mix(in srgb, black 7%, white); }
+  .crt-heading, .crt-line, .crt-brand, .crt-lead, .crt-caption, .crt-course-detail { color: black; }
   .crt-name, .crt-code { color: black; }
-  .crt-cover { border-radius: 0; }
+  .crt-cover { box-shadow: none; border-radius: 0; }
 }

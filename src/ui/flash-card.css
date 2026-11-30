@@ -1,46 +1,97 @@
-/* FlashCard: one flippable study card. Flat surfaces, no borders or drop shadows.
+/* FlashCard: one flippable study card. No borders.
+   Front = a light sheet that floats a little (it is a physical card that turns), back = the ink side.
    Both faces share one grid cell, so the card is as tall as its taller face.
-   Colours come from the kit tokens; light/dark follow :root[data-theme='dark']. */
+   Page knobs: --fc-front (front fill), --fc-radius, --fc-tag-back (back tag fill). */
 .fc {
-  display: block; box-sizing: border-box; inline-size: 100%; margin: 0;
-  padding: var(--s3);
-  border: 0; border-radius: var(--radius-panel);
-  background: var(--panel); color: var(--text);
+  --fc-radius: 22px;
+  --fc-front: var(--panel);
+  --fc-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 18px 40px -18px rgb(0 0 0 / .28);
+  display: block; box-sizing: border-box; inline-size: 100%; margin: 0; padding: 0;
+  border: 0; border-radius: var(--fc-radius);
+  background: none; color: var(--text);
   font: inherit; text-align: center;
+  -webkit-tap-highlight-color: transparent;
 }
 button.fc { cursor: pointer; }
-button.fc:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+button.fc:focus-visible { outline: none; }
+button.fc:focus-visible .fc-face { outline: 2px solid var(--ring); outline-offset: 3px; }
 
 .fc-label {
-  display: block; padding-inline: var(--s2); margin-block-end: var(--s2);
+  display: block; margin-block-end: var(--s3);
   color: var(--muted); font-size: var(--fs-sm); font-weight: 500; line-height: 1.8;
 }
 
-.fc-stage { display: block; perspective: 1400px; }
-.fc-inner { display: grid; transform-style: preserve-3d; transition: transform 0.55s var(--ease, ease); }
+/* The deck: up to two cards peeking under the current one. */
+.fc-stage { position: relative; isolation: isolate; display: block; perspective: 1600px; }
+.fc-stage[data-stack] { padding-block-end: 10px; }
+.fc-stage[data-stack='2'] { padding-block-end: 20px; }
+.fc-stage[data-stack]::before,
+.fc-stage[data-stack='2']::after {
+  content: ''; position: absolute; z-index: -1; border-radius: var(--fc-radius);
+  background: var(--fc-stack, color-mix(in srgb, var(--text) 7%, var(--fc-front))); box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+  transition: opacity .3s var(--ease, ease);
+}
+.fc-stage[data-stack]::before { inset: 20px 4% 0; opacity: .9; }
+.fc-stage[data-stack='2']::before { inset: 20px 4% 10px; }
+.fc-stage[data-stack='2']::after { inset: 40px 8% 0; opacity: .55; z-index: -2; }
+
+.fc-inner {
+  display: grid; transform-style: preserve-3d;
+  transition: transform .65s cubic-bezier(.2, .75, .2, 1);
+}
 .fc[data-flipped] .fc-inner { transform: rotateY(180deg); }
 
 .fc-face {
-  grid-area: 1 / 1; display: grid; place-items: center; gap: var(--s2);
-  box-sizing: border-box; min-block-size: 220px; padding-block: var(--s5); padding-inline: var(--s4);
-  border-radius: var(--radius-card); background: var(--soft);
+  grid-area: 1 / 1;
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; gap: var(--s3);
+  box-sizing: border-box; min-block-size: 280px; padding: var(--s4) var(--s5) var(--s4);
+  border-radius: var(--fc-radius);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  text-wrap: balance; transition: background-color 0.2s var(--ease, ease);
+  transition: box-shadow .25s var(--ease, ease), translate .25s var(--ease, ease);
 }
-.fc-face[data-side='front'] { font-size: 21px; font-weight: 500; line-height: 1.9; }
+.fc-face[data-side='front'] {
+  background: var(--fc-front); color: var(--text); box-shadow: var(--fc-shadow);
+}
 .fc-face[data-side='back'] {
   transform: rotateY(180deg);
-  font-size: 17px; font-weight: 400; line-height: 2;
-  background: color-mix(in srgb, var(--primary) 5%, var(--soft));
+  background: var(--primary); color: var(--on-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 18px 40px -18px rgb(0 0 0 / .4);
 }
+.fc-body { display: block; max-inline-size: 34ch; text-wrap: balance; }
+.fc-face[data-side='front'] .fc-body { font-size: 22px; font-weight: 500; line-height: 1.85; }
+.fc-face[data-side='back'] .fc-body { font-size: 18px; font-weight: 400; line-height: 2.05; max-inline-size: 40ch; }
 .fc-face :where(p, ul, ol, figure, blockquote) { margin: 0; }
-button.fc:hover .fc-face { background: var(--soft-2); }
-button.fc:hover .fc-face[data-side='back'] { background: color-mix(in srgb, var(--primary) 8%, var(--soft-2)); }
+
+.fc-tag {
+  justify-self: start;
+  padding: 2px 12px; border-radius: 999px;
+  font-size: var(--fs-sm); font-weight: 500; line-height: 1.9;
+}
+.fc-face[data-side='front'] .fc-tag { background: var(--soft); color: var(--muted); }
+.fc-face[data-side='back'] .fc-tag {
+  background: var(--fc-tag-back, color-mix(in srgb, var(--on-primary) 16%, transparent));
+  color: var(--fc-tag-back-text, var(--on-primary));
+}
+.fc-hint { color: var(--muted); font-size: var(--fs-sm); line-height: 1.8; }
+
+@media (hover: hover) {
+  button.fc:hover .fc-face[data-side='front'] {
+    translate: 0 -2px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 24px 48px -20px rgb(0 0 0 / .34);
+  }
+}
+
+@media (max-width: 600px) {
+  .fc { --fc-radius: 18px; }
+  .fc-face { min-block-size: 240px; padding: var(--s3) var(--s4); }
+  .fc-face[data-side='front'] .fc-body { font-size: 19px; }
+  .fc-face[data-side='back'] .fc-body { font-size: 16px; }
+}
 
 /* Reduced motion: no rotation, just a short cross-fade between the two faces. */
 @media (prefers-reduced-motion: reduce) {
   .fc-inner { transition: none; transform: none !important; }
-  .fc-face { backface-visibility: visible; transform: none !important; transition: opacity 0.18s linear; }
+  .fc-face { backface-visibility: visible; transform: none !important; translate: none !important; transition: opacity .18s linear; }
   .fc-face[data-side='back'] { opacity: 0; }
   .fc[data-flipped] .fc-face[data-side='front'] { opacity: 0; }
   .fc[data-flipped] .fc-face[data-side='back'] { opacity: 1; }
