@@ -1,0 +1,122 @@
+.strike-swap { --ss-delay: 500ms; }
+
+/* Old word: two quick pen passes, then it steps back. */
+.strike-swap-old { position: relative; display: inline-block; }
+.strike-swap-old s {
+  text-decoration: none;
+  animation: strike-swap-dim .5s ease-out calc(var(--ss-delay) + .55s) both;
+}
+.strike-swap-pen {
+  position: absolute;
+  inset-inline: -.1em;
+  inset-block-start: 40%;
+  inline-size: calc(100% + .2em);
+  block-size: .28em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.strike-swap-pen path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0; /* hides the round-cap dot until the pen moves */
+  animation: strike-swap-draw .32s cubic-bezier(.5, 0, .3, 1) var(--ss-delay) forwards;
+}
+.strike-swap-pen path + path { animation-delay: calc(var(--ss-delay) + .3s); }
+.strike-swap-pen:dir(ltr) { transform: scaleX(-1); }
+
+/* New word: space reserved by an invisible copy, the typed copy sits on top. */
+.strike-swap-new { position: relative; display: inline-block; white-space: nowrap; }
+.strike-swap-ghost { color: transparent; }
+.strike-swap-typed {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+.strike-swap-caret {
+  display: inline-block;
+  inline-size: .03em;
+  min-inline-size: 2px;
+  block-size: 1em;
+  margin-inline-start: .1em;
+  vertical-align: -.15em;
+  border-radius: 1px;
+  background: var(--ss-caret, var(--g-accent, #f2fd53)); /* not text colour: a thin bar reads as «ا» */
+  opacity: 0;
+  animation: strike-swap-blink .5s steps(1) calc(var(--ss-delay) + .6s) 1 forwards;
+}
+.strike-swap[data-done] .strike-swap-caret { animation: strike-swap-out .25s ease-out forwards; opacity: 1; }
+
+/* Sound wave under the new word: draws in from the reading start, then flows slowly. */
+.strike-swap-wave {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -.12em;
+  block-size: .24em;
+  overflow: hidden;
+  opacity: .7;
+  clip-path: inset(0 0 0 100%);
+  pointer-events: none;
+}
+.strike-swap-wave:dir(ltr) { clip-path: inset(0 100% 0 0); }
+.strike-swap[data-done] .strike-swap-wave { animation: strike-swap-reveal .8s cubic-bezier(.3, 0, .2, 1) forwards; }
+.strike-swap-wave svg {
+  /* physical left on purpose: the flow is a physical translateX, so the wave must start at the left edge in both directions */
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  inline-size: 200%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: max(2px, .03em);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  animation: strike-swap-flow 6s linear infinite;
+}
+.strike-swap-wave path { vector-effect: non-scaling-stroke; }
+
+/* Quiet: one slanted stroke, as if drawn by hand once; the old word steps back. */
+.strike-swap-slash {
+  position: absolute;
+  inset-inline: -.08em;
+  inset-block-start: 14%;
+  inline-size: calc(100% + .16em);
+  block-size: 72%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: max(2px, .045em);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.strike-swap-slash path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: strike-swap-draw .45s cubic-bezier(.5, 0, .3, 1) var(--ss-delay) forwards;
+}
+.strike-swap-slash:dir(ltr) { transform: scaleX(-1); }
+.strike-swap-quiet .strike-swap-old s { animation-delay: calc(var(--ss-delay) + .35s); }
+
+@keyframes strike-swap-draw { from { opacity: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes strike-swap-dim { to { opacity: .38; } }
+@keyframes strike-swap-blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes strike-swap-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes strike-swap-reveal { to { clip-path: inset(0); } }
+@keyframes strike-swap-flow { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .strike-swap-old s, .strike-swap-pen path, .strike-swap-caret, .strike-swap-wave, .strike-swap-wave svg,
+  .strike-swap[data-done] .strike-swap-caret, .strike-swap[data-done] .strike-swap-wave { animation: none; }
+  .strike-swap-old s { opacity: .38; }
+  .strike-swap-pen path, .strike-swap-slash path { stroke-dashoffset: 0; opacity: 1; animation: none; }
+  .strike-swap-caret { opacity: 0; }
+  .strike-swap-wave { clip-path: none; }
+}
