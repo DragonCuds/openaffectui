@@ -11,6 +11,7 @@
   --bc-ease: var(--g-ease, cubic-bezier(.2, .7, .2, 1));
   position: relative;
   z-index: 1;
+  display: block;
   block-size: 70cqi;
   transform-style: preserve-3d;
   transform: translateY(var(--bc-lift)) rotateY(calc(var(--bc-s) * var(--bc-turn)));
