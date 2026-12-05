@@ -158,4 +158,5 @@ export { useHistoryClose } from './useHistoryClose';
 export { ChoiceCards } from './ChoiceCards';
 export { NumberField, parseDigits } from './NumberField';
 export { Disclosure } from './Disclosure';
+export { Book } from './Book';
 export { BookCard } from './BookCard';

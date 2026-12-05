@@ -1,5 +1,5 @@
 import type { CSSProperties, ElementType } from 'react';
-import { Headphones } from 'lucide-react';
+import { Book } from './Book';
 import { Chip } from './Chip';
 import './book-card.css';
 
@@ -25,19 +25,9 @@ export function BookCard({ href, prefetch, book, title, host, episodes, duration
   const Card = href ? Link : 'div';
   const count = `${episodes.toLocaleString('fa-IR')} قسمت`;
   return (
-    <Card className="book-card" href={href} prefetch={prefetch} style={{ '--book-img': `url("${book}")`, ...(tint ? { '--book-tint': tint } : {}) } as CSSProperties}>
+    <Card className="book-card" href={href} prefetch={prefetch} style={tint ? ({ '--book-tint': tint } as CSSProperties) : undefined}>
       <span className="book-card-stage">
-        <span className="book-card-book" aria-hidden="true">
-          <span className="book-card-back" />
-          <span className="book-card-pages" />
-          <span className="book-card-spine" />
-          <span className="book-card-leaf">
-            <span className="book-card-play"><Headphones size={14} /></span>
-          </span>
-          <span className="book-card-cover">
-            <img src={book} alt="" width={320} height={480} loading="lazy" />
-          </span>
-        </span>
+        <Book src={book} tint={tint} />
         <span className="book-card-floor" aria-hidden="true" />
         {badge && <Chip className="book-card-badge">{badge}</Chip>}
       </span>
