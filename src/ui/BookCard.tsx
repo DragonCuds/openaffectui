@@ -13,7 +13,7 @@ export function BookCard({ href, prefetch, book, title, host, episodes, duration
   href?: string;
   book: string;
   title: string;
-  host: string;
+  host?: string;
   episodes: number;
   duration: string;
   badge?: string;
@@ -32,7 +32,7 @@ export function BookCard({ href, prefetch, book, title, host, episodes, duration
         {badge && <Chip className="book-card-badge">{badge}</Chip>}
       </span>
       <span className="book-card-title" title={title}><bdi>{title}</bdi></span>
-      <span className="book-card-host">{host}</span>
+      {host ? <span className="book-card-host">{host}</span> : null}
       <span className="book-card-meta">{caption ?? `${count} · ${duration}`}</span>
     </Card>
   );
